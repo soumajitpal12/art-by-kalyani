@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart – ArtNest{% endblock %}
+
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <h1>Your Cart</h1>
+  </div>
+</div>
+
+<div class="container">
+{% if items %}
+
+<form action="{{ url_for('update_cart') }}" method="POST">
+
+<div class="cart-layout">
+
+  <!-- LEFT SIDE -->
+  <div class="cart-items">
+
+    <div class="cart-header">
+      <span>Product</span>
+      <span>Price</span>
+      <span>Qty</span>
+      <span>Subtotal</span>
+      <span></span>
+    </div>
+
+    {% for item in items %}
+    <div class="cart-row">
+
+      <!-- PRODUCT -->
+      <div class="cart-product">
+        <a href="{{ url_for('product_detail', pid=item.product.id) }}">
+          {% if item.product.image and item.product.image != 'default.jpg' %}
+            <img src="{{ image_url(item.product.image, 'products') }}" alt="{{ item.product.name }}">
+          {% else %}
+            <div class="no-img small">🎨</div>
+          {% endif %}
+        </a>
+
+        <div>
+          <a href="{{ url_for('product_detail', pid=item.product.id) }}">
+            <strong>{{ item.product.name }}</strong>
+          </a>
+          {% if item.product.category %}
+            <small>{{ item.product.category.name }}</small>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- PRICE -->
+      <span class="cart-price">₹{{ "%.0f"|format(item.product.price) }}</span>
+
+      <!-- QTY -->
+      <input type="number"
+             name="qty_{{ item.product.id }}"
+             value="{{ item.qty }}"
+             min="1"
+             max="{{ item.product.stock }}"
+             class="qty-input">
+
+      <!-- SUBTOTAL -->
+      <span class="cart-sub">₹{{ "%.0f"|format(item.subtotal) }}</span>
+
+      <!-- ✅ REMOVE BUTTON (FIXED) -->
+      <button type="button"
+              onclick="removeItem({{ item.product.id }})"
+              class="remove-btn"
+              title="Remove">
+        <i class="fas fa-trash-alt"></i>
+      </button>
+
+    </div>
+    {% endfor %}
+
+    <!-- ACTIONS -->
+    <div class="cart-actions">
+      <a href="{{ url_for('shop') }}" class="btn btn-outline">← Continue Shopping</a>
+      <button type="submit" class="btn btn-secondary">Update Cart</button>
+    </div>
+
+</form> <!-- ✅ CLOSE MAIN FORM HERE -->
+
+    <!-- COUPON (SEPARATE FORM) -->
+    <div class="coupon-section">
+      <p style="font-weight:600;margin-bottom:10px;font-size:14px;">🎟️ Have a coupon code?</p>
+
+      <form action="{{ url_for('apply_coupon') }}" method="POST">
+        <input type="text" name="coupon_code"
+               placeholder="ENTER CODE"
+               value="{{ coupon.code if coupon else '' }}">
+        <button type="submit" class="btn btn-primary" style="padding:10px 20px;">
+          Apply
+        </button>
+      </form>
+
+      {% if coupon %}
+      <p style="color:#2e7d32;font-weight:600;font-size:13px;margin-top:8px;">
+        ✅ Coupon "{{ coupon.code }}" applied – {{ coupon.discount_pct }}% off!
+      </p>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- RIGHT SIDE -->
+  <div class="cart-summary">
+    <h3>Order Summary</h3>
+
+    <div class="summary-row">
+      <span>Subtotal</span>
+      <span>₹{{ "%.0f"|format(total) }}</span>
+    </div>
+
+    {% if discount > 0 %}
+    <div class="summary-row discount-row">
+      <span>Discount ({{ coupon.discount_pct }}%)</span>
+      <span>−₹{{ "%.0f"|format(discount) }}</span>
+    </div>
+    {% endif %}
+
+    <div class="summary-row">
+      <span>Shipping</span>
+      <span>
+        {% if shipping == 0 %}
+          FREE 🎉
+        {% else %}
+          ₹{{ shipping }}
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="summary-row total-row">
+      <span>Total</span>
+      <span>₹{{ "%.0f"|format(grand_total) }}</span>
+    </div>
+
+    <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block" style="margin-top:14px;">
+      Checkout →
+    </a>
+
+    <div class="secure-badge">🔒 Secure Checkout · UPI · COD</div>
+  </div>
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+  <div class="empty-icon">🛒</div>
+  <h3>Your cart is empty</h3>
+  <p>Add some beautiful artworks to get started!</p>
+  <a href="{{ url_for('shop') }}" class="btn btn-primary">Start Shopping</a>
+</div>
+
+{% endif %}
+</div>
+
+<!-- ✅ REMOVE ITEM SCRIPT -->
+<script>
+function removeItem(pid){
+  fetch(`/cart/remove/${pid}`, {
+    method: 'POST'
+  }).then(() => window.location.reload());
+}
+</script>
+
+{% endblock %}

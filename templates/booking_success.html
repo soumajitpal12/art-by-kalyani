@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed – ArtNest{% endblock %}
+{% block content %}
+<div class="container">
+<div class="success-page">
+  <div class="success-icon">📅</div>
+  <h1>Booking Submitted!</h1>
+  <p>We'll review your request and contact you within 24 hours to confirm your {{ booking.service.name }} booking.</p>
+  <div class="order-card">
+    <div class="order-detail-row"><span>Booking #</span><strong>{{ booking.booking_number }}</strong></div>
+    <div class="order-detail-row"><span>Service</span><span>{{ booking.service.name }}</span></div>
+    <div class="order-detail-row"><span>Event Date</span><span>{{ booking.event_date }}</span></div>
+    <div class="order-detail-row"><span>Status</span><span class="status-badge status-processing">{{ booking.status }}</span></div>
+    <div class="order-detail-row"><span>Payment</span><span>{{ booking.payment_status }}</span></div>
+  </div>
+  <p style="color:var(--text-muted); font-size:14px;">A confirmation email has been sent to <strong>{{ booking.customer_email }}</strong></p>
+  <div class="success-actions">
+    <a href="{{ url_for('index') }}" class="btn btn-outline">Back to Home</a>
+    <a href="{{ url_for('services') }}" class="btn btn-primary">Browse Services</a>
+  </div>
+</div>
+</div>
+{% endblock %}

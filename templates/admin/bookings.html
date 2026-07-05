@@ -1,0 +1,40 @@
+{% extends 'admin/base.html' %}
+{% block title %}Bookings – ArtNest Admin{% endblock %}
+{% block page_title %}Service Bookings{% endblock %}
+{% block content %}
+<div class="section-bar">
+  <h3>All Bookings ({{ bookings|length }})</h3>
+  <div class="filter-tabs">
+    <a href="{{ url_for('admin_bookings') }}" class="filter-tab {% if not current_status %}active{% endif %}">All</a>
+    <a href="{{ url_for('admin_bookings', status='Enquiry') }}" class="filter-tab {% if current_status=='Enquiry' %}active{% endif %}">New Enquiries</a>
+    <a href="{{ url_for('admin_bookings', status='Confirmed') }}" class="filter-tab {% if current_status=='Confirmed' %}active{% endif %}">Confirmed</a>
+    <a href="{{ url_for('admin_bookings', status='Completed') }}" class="filter-tab {% if current_status=='Completed' %}active{% endif %}">Completed</a>
+  </div>
+</div>
+{% if bookings %}
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Booking #</th><th>Service</th><th>Customer</th><th>Event Date</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    {% for b in bookings %}
+    <tr>
+      <td><strong>{{ b.booking_number }}</strong></td>
+      <td>{{ b.service.icon }} {{ b.service.name }}</td>
+      <td>{{ b.customer_name }}<br><small>{{ b.customer_phone }}</small></td>
+      <td>{{ b.event_date }}</td>
+      <td>
+        <span class="status-badge {% if b.payment_status=='Advance Submitted' %}status-processing{% elif b.payment_status=='Paid' %}status-delivered{% else %}status-pending{% endif %}">
+          {{ b.payment_status }}
+        </span>
+        {% if b.upi_txn_id %}<br><code style="font-size:10px;">{{ b.upi_txn_id[:12] }}…</code>{% endif %}
+      </td>
+      <td><span class="status-badge status-processing">{{ b.status }}</span></td>
+      <td>{{ b.created_at.strftime('%d %b %Y') }}</td>
+      <td><a href="{{ url_for('admin_booking_detail', bid=b.id) }}" class="btn-sm">Manage</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}<div class="empty-state"><p>No bookings yet.</p></div>{% endif %}
+{% endblock %}

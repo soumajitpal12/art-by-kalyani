@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin – ArtNest{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-logo">🎨 ArtNest</span>
+      <button class="sidebar-close" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+
+      <div class="nav-section-label">OVERVIEW</div>
+      <a href="{{ url_for('admin_dashboard') }}" class="sidebar-item {% if request.endpoint=='admin_dashboard' %}active{% endif %}">
+        <i class="fas fa-gauge-high"></i> Dashboard
+      </a>
+
+      <div class="nav-section-label">HOMEPAGE</div>
+      <a href="{{ url_for('admin_banners') }}" class="sidebar-item {% if 'banner' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-images"></i> Banners / Slider
+      </a>
+      <a href="{{ url_for('admin_settings') }}" class="sidebar-item {% if request.endpoint=='admin_settings' %}active{% endif %}">
+        <i class="fas fa-sliders"></i> Site Settings
+      </a>
+
+      <div class="nav-section-label">CATALOGUE</div>
+      <a href="{{ url_for('admin_products') }}" class="sidebar-item {% if 'product' in request.endpoint and 'service' not in request.endpoint %}active{% endif %}">
+        <i class="fas fa-paintbrush"></i> Products
+      </a>
+      <a href="{{ url_for('admin_categories') }}" class="sidebar-item {% if 'categor' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-tags"></i> Categories
+      </a>
+
+      <div class="nav-section-label">SERVICES</div>
+      <a href="{{ url_for('admin_services') }}" class="sidebar-item {% if request.endpoint=='admin_services' %}active{% endif %}">
+        <i class="fas fa-concierge-bell"></i> Manage Services
+      </a>
+      <a href="{{ url_for('admin_bookings') }}" class="sidebar-item {% if 'booking' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-calendar-check"></i> Bookings
+      </a>
+
+      <div class="nav-section-label">ORDERS</div>
+      <a href="{{ url_for('admin_orders') }}" class="sidebar-item {% if request.endpoint=='admin_orders' or request.endpoint=='admin_order_detail' %}active{% endif %}">
+        <i class="fas fa-box"></i> All Orders
+      </a>
+      <a href="{{ url_for('admin_orders', status='Submitted') }}" class="sidebar-item verify-link">
+        <i class="fas fa-check-double"></i> Verify Payments
+      </a>
+
+      <div class="nav-section-label">MARKETING</div>
+      <a href="{{ url_for('admin_coupons') }}" class="sidebar-item {% if 'coupon' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-ticket"></i> Coupons
+      </a>
+
+      <div class="nav-section-label">COMMUNITY</div>
+      <a href="{{ url_for('admin_reviews') }}" class="sidebar-item {% if 'review' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-star"></i> Reviews
+      </a>
+      <a href="{{ url_for('admin_messages') }}" class="sidebar-item {% if 'message' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-envelope"></i> Messages
+      </a>
+      <a href="{{ url_for('admin_users') }}" class="sidebar-item {% if 'user' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-users"></i> Users
+      </a>
+
+      <hr class="sidebar-divider">
+      <a href="{{ url_for('index') }}" class="sidebar-item" target="_blank">
+        <i class="fas fa-store"></i> View Store
+      </a>
+      <a href="{{ url_for('logout') }}" class="sidebar-item danger">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <header class="admin-header">
+      <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <h1 class="admin-page-title">{% block page_title %}Admin{% endblock %}</h1>
+      <div class="admin-header-right">
+        <a href="{{ url_for('admin_orders', status='Submitted') }}" class="header-badge warn" title="Verify Payments">
+          <i class="fas fa-rupee-sign"></i>
+        </a>
+        <a href="{{ url_for('admin_reviews') }}" class="header-badge" title="Pending Reviews">
+          <i class="fas fa-star"></i>
+        </a>
+        <a href="{{ url_for('admin_messages') }}" class="header-badge" title="New Messages">
+          <i class="fas fa-envelope"></i>
+        </a>
+        <span class="admin-user"><i class="fas fa-user-shield"></i> {{ current_user.name }}</span>
+      </div>
+    </header>
+
+    <div class="admin-flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}"><span>{{ msg }}</span><button onclick="this.parentElement.remove()">×</button></div>
+    {% endfor %}{% endif %}
+    {% endwith %}
+    </div>
+
+    <div class="admin-content">{% block content %}{% endblock %}</div>
+  </div>
+</div>
+<script>
+function toggleSidebar(){document.getElementById('adminSidebar').classList.toggle('open');}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

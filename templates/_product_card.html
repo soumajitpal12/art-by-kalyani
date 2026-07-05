@@ -1,0 +1,34 @@
+<div class="product-card">
+  <a href="{{ url_for('product_detail', pid=p.id) }}" class="product-img-wrap">
+    {% if p.image and p.image != 'default.jpg' %}
+    <img src="{{ image_url(p.image, 'products') }}" alt="{{ p.name }}" loading="lazy">
+    {% else %}<div class="no-img">🎨</div>{% endif %}
+    {% if p.featured %}<span class="badge-featured">⭐ Featured</span>{% endif %}
+    <div class="product-overlay"><span>Quick View</span></div>
+  </a>
+  {% if current_user.is_authenticated %}
+  <button class="wishlist-btn" data-pid="{{ p.id }}" title="Add to Wishlist"
+          onclick="toggleWishlist({{ p.id }}, this)">
+    <i class="fas fa-heart"></i>
+  </button>
+  {% endif %}
+  <div class="product-info">
+    {% if p.category %}<span class="product-cat">{{ p.category.name }}</span>{% endif %}
+    <h3><a href="{{ url_for('product_detail', pid=p.id) }}">{{ p.name }}</a></h3>
+    {% if p.review_count > 0 %}
+    <div class="product-rating">
+      <span class="stars-sm">{{ '★'*p.avg_rating|int }}{{ '☆'*(5-p.avg_rating|int) }}</span>
+      <span class="rating-count">({{ p.review_count }})</span>
+    </div>
+    {% endif %}
+    <div class="product-footer">
+      <span class="product-price">₹{{ "%.0f"|format(p.price) }}</span>
+      {% if p.stock > 0 %}
+      <form action="{{ url_for('add_to_cart', pid=p.id) }}" method="POST">
+        <input type="hidden" name="qty" value="1">
+        <button type="submit" class="add-btn" title="Add to cart"><i class="fas fa-bag-shopping"></i></button>
+      </form>
+      {% else %}<span class="out-of-stock">Out of Stock</span>{% endif %}
+    </div>
+  </div>
+</div>

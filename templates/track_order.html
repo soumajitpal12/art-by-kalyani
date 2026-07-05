@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Track Order – ArtNest{% endblock %}
+{% block content %}
+<div class="page-banner"><div class="container"><h1>Track Your Order</h1></div></div>
+<div class="container">
+<div class="track-page">
+  <form method="POST" class="track-form">
+    <input type="text" name="order_number" placeholder="Enter your Order Number (e.g. ART-XXXXXXXX)" required value="{{ request.form.get('order_number','') }}">
+    <button type="submit" class="btn btn-primary">Track</button>
+  </form>
+  {% if order %}
+  <div class="track-result">
+    <h3>Order #{{ order.order_number }}</h3>
+    <div class="track-status">
+      <div class="track-step {% if order.status in ['Pending','Processing','Shipped','Delivered'] %}done{% endif %}">
+        <div class="step-icon">📋</div><span>Pending</span>
+      </div>
+      <div class="track-step {% if order.status in ['Processing','Shipped','Delivered'] %}done{% endif %}">
+        <div class="step-icon">⚙️</div><span>Processing</span>
+      </div>
+      <div class="track-step {% if order.status in ['Shipped','Delivered'] %}done{% endif %}">
+        <div class="step-icon">🚚</div><span>Shipped</span>
+      </div>
+      <div class="track-step {% if order.status == 'Delivered' %}done{% endif %}">
+        <div class="step-icon">✅</div><span>Delivered</span>
+      </div>
+    </div>
+    <div class="order-card">
+      <div class="order-detail-row"><span>Status</span><span class="status-badge">{{ order.status }}</span></div>
+      <div class="order-detail-row"><span>Total</span><strong>₹{{ "%.2f"|format(order.total) }}</strong></div>
+      <div class="order-detail-row"><span>Payment</span>{{ order.payment_method }}</div>
+      <div class="order-detail-row"><span>Placed On</span>{{ order.created_at.strftime('%d %b %Y') }}</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

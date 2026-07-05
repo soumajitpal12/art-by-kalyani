@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Order Received – ArtNest{% endblock %}
+{% block content %}
+<div class="container">
+<div class="success-page">
+  <div class="success-icon">📦</div>
+  <h1>Order Received!</h1>
+  {% if order.payment_status == 'Paid' %}
+  <p>Your payment is verified and order is being processed! 🎉</p>
+  {% elif order.payment_status == 'Submitted' %}
+  <p>Your payment details are submitted. We'll verify and process within 1–2 hours.</p>
+  {% else %}
+  <p>Complete your payment to confirm this order.</p>
+  {% endif %}
+
+  <div class="order-card">
+    <div class="order-detail-row"><span>Order Number</span><strong>{{ order.order_number }}</strong></div>
+    <div class="order-detail-row"><span>Status</span><span class="status-badge status-processing">{{ order.status }}</span></div>
+    <div class="order-detail-row"><span>Payment</span><span>{{ order.payment_status }}</span></div>
+    <div class="order-detail-row"><span>Total</span><strong>₹{{ "%.2f"|format(order.total) }}</strong></div>
+    <div class="order-detail-row"><span>Deliver To</span><span>{{ order.shipping_name }}, {{ order.shipping_address }}</span></div>
+  </div>
+
+  {% if order.payment_status == 'Pending' %}
+  <a href="{{ url_for('payment_page', order_number=order.order_number) }}" class="btn btn-primary btn-lg">Complete Payment →</a>
+  {% endif %}
+
+  <div class="success-actions">
+    <a href="{{ url_for('track_order') }}" class="btn btn-outline">Track Order</a>
+    <a href="{{ url_for('shop') }}" class="btn btn-secondary">Continue Shopping</a>
+  </div>
+  <p style="color:var(--text-muted);font-size:13px;margin-top:16px;">Confirmation email sent to <strong>{{ order.shipping_email }}</strong></p>
+</div>
+</div>
+{% endblock %}

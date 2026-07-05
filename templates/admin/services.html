@@ -1,0 +1,45 @@
+{% extends 'admin/base.html' %}
+{% block title %}Services – ArtNest Admin{% endblock %}
+{% block page_title %}Services{% endblock %}
+{% block content %}
+<div class="two-col-layout">
+  <div class="form-card">
+    <h3>Add / Edit Service</h3>
+    <form method="POST" enctype="multipart/form-data" class="admin-form">
+      <div class="form-group"><label>Service Name *</label><input type="text" name="name" required placeholder="e.g. Bridal Mehendi"></div>
+      <div class="form-group"><label>Icon (emoji)</label><input type="text" name="icon" placeholder="🌿" maxlength="4"></div>
+      <div class="form-group"><label>Description</label><textarea name="description" rows="4" placeholder="Describe the service..."></textarea></div>
+      <div class="form-group"><label>Price From (₹)</label><input type="number" name="price_from" placeholder="1500"></div>
+      <div class="form-group"><label>Price To (₹)</label><input type="number" name="price_to" placeholder="15000"></div>
+      <div class="form-group"><label>Service Image</label><input type="file" name="image" accept="image/*"></div>
+      <button type="submit" class="btn btn-primary">Add Service</button>
+    </form>
+  </div>
+
+  <div class="form-card">
+    <h3>Active Services</h3>
+    {% if services %}
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Icon</th><th>Name</th><th>Price Range</th><th>Bookings</th><th></th></tr></thead>
+        <tbody>
+        {% for s in services %}
+        <tr>
+          <td style="font-size:28px;">{{ s.icon }}</td>
+          <td><strong>{{ s.name }}</strong><br><small style="color:var(--text-muted)">{{ s.slug }}</small></td>
+          <td>₹{{ "%.0f"|format(s.price_from or 0) }}{% if s.price_to %} – ₹{{ "%.0f"|format(s.price_to) }}{% endif %}</td>
+          <td>{{ s.bookings|length }}</td>
+          <td>
+            <form action="{{ url_for('admin_delete_service', sid=s.id) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this service?')">
+              <button type="submit" class="btn-icon delete"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="no-data">No services yet.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

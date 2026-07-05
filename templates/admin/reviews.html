@@ -1,0 +1,53 @@
+{% extends 'admin/base.html' %}
+{% block title %}Reviews – ArtNest Admin{% endblock %}
+{% block page_title %}Customer Reviews{% endblock %}
+{% block content %}
+<div class="section-bar">
+  <h3>All Reviews ({{ reviews|length }})</h3>
+  <span class="text-muted" style="font-size:13px;">Pending: {{ reviews|selectattr('approved','eq',false)|list|length }}</span>
+</div>
+{% if reviews %}
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Review</th><th>Verified</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for r in reviews %}
+    <tr {% if not r.approved %}style="background:#fff8e1;"{% endif %}>
+      <td><strong>{{ r.product.name if r.product else '—' }}</strong></td>
+      <td>{{ r.author.name if r.author else '—' }}</td>
+      <td>
+        <span style="color:#f57f17;font-size:16px;">{{ '★'*r.rating }}{{ '☆'*(5-r.rating) }}</span><br>
+        <small>{{ r.rating }}/5</small>
+      </td>
+      <td style="max-width:240px;">
+        {% if r.title %}<strong style="display:block;font-size:13px;">{{ r.title }}</strong>{% endif %}
+        <span style="font-size:13px;color:var(--text-muted);">{{ r.body[:100] }}{% if r.body|length > 100 %}…{% endif %}</span>
+      </td>
+      <td>{% if r.verified_purchase %}<span class="badge-yes">✅ Verified</span>{% else %}<span style="color:var(--text-muted)">—</span>{% endif %}</td>
+      <td>
+        {% if r.approved %}
+        <span class="status-badge status-delivered">Approved</span>
+        {% else %}
+        <span class="status-badge status-pending">Pending</span>
+        {% endif %}
+      </td>
+      <td>{{ r.created_at.strftime('%d %b %Y') }}</td>
+      <td class="action-btns">
+        <form action="{{ url_for('admin_approve_review', rid=r.id) }}" method="POST" style="display:inline">
+          <button type="submit" class="btn-icon {% if r.approved %}delete{% else %}edit{% endif %}" title="{{ 'Unapprove' if r.approved else 'Approve' }}">
+            <i class="fas fa-{% if r.approved %}eye-slash{% else %}check{% endif %}"></i>
+          </button>
+        </form>
+        <form action="{{ url_for('admin_delete_review', rid=r.id) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this review?')">
+          <button type="submit" class="btn-icon delete"><i class="fas fa-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><p>No reviews yet.</p></div>
+{% endif %}
+{% endblock %}

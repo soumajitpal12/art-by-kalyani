@@ -1,0 +1,37 @@
+{% extends 'admin/base.html' %}
+{% block title %}Orders – ArtNest Admin{% endblock %}
+{% block page_title %}Orders{% endblock %}
+{% block content %}
+<div class="section-bar">
+  <h3>All Orders ({{ orders|length }})</h3>
+  <div class="filter-tabs">
+    <a href="{{ url_for('admin_orders') }}" class="filter-tab {% if not current_status %}active{% endif %}">All</a>
+    <a href="{{ url_for('admin_orders', status='Submitted') }}" class="filter-tab {% if current_status=='Submitted' %}active{% endif %}" style="{% if current_status!='Submitted' %}color:#e65100;{% endif %}">⚠️ Verify Payment</a>
+    <a href="{{ url_for('admin_orders', status='Paid') }}" class="filter-tab {% if current_status=='Paid' %}active{% endif %}">Paid</a>
+    <a href="{{ url_for('admin_orders', status='Pending') }}" class="filter-tab {% if current_status=='Pending' %}active{% endif %}">Pending</a>
+  </div>
+</div>
+{% if orders %}
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Payment</th><th>UPI TXN</th><th>Order Status</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+    <tr {% if o.payment_status=='Submitted' %}style="background:#fffde7;"{% endif %}>
+      <td><strong>{{ o.order_number }}</strong></td>
+      <td>{{ o.shipping_name }}<br><small style="color:var(--text-muted)">{{ o.shipping_phone }}</small></td>
+      <td><strong>₹{{ "%.0f"|format(o.total) }}</strong></td>
+      <td><span class="status-badge {% if o.payment_status=='Paid' %}status-delivered{% elif o.payment_status=='Submitted' %}status-processing{% else %}status-pending{% endif %}">{{ o.payment_status }}</span></td>
+      <td><code style="font-size:11px;">{{ o.upi_txn_id[:16]+'…' if o.upi_txn_id and o.upi_txn_id|length > 16 else o.upi_txn_id or '—' }}</code></td>
+      <td><span class="status-badge status-pending" style="font-size:10px;">{{ o.status[:20] }}</span></td>
+      <td>{{ o.created_at.strftime('%d %b %Y') }}</td>
+      <td><a href="{{ url_for('admin_order_detail', oid=o.id) }}" class="btn-sm">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><p>No orders found.</p></div>
+{% endif %}
+{% endblock %}

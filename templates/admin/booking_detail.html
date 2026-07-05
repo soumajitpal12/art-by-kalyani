@@ -1,0 +1,53 @@
+{% extends 'admin/base.html' %}
+{% block title %}Booking {{ booking.booking_number }} – Admin{% endblock %}
+{% block page_title %}Booking Detail{% endblock %}
+{% block content %}
+<div class="order-detail-layout">
+  <div class="order-detail-main">
+    <div class="form-card">
+      <h3>{{ booking.service.icon }} {{ booking.service.name }}</h3>
+      <p class="order-date">Booking #{{ booking.booking_number }} · {{ booking.created_at.strftime('%d %B %Y') }}</p>
+      <div class="detail-row"><label>Event Date</label><span>{{ booking.event_date }}</span></div>
+      <div class="detail-row"><label>Location</label><span>{{ booking.event_location or '—' }}</span></div>
+      <div class="detail-row"><label>Requirements</label><span>{{ booking.requirements or '—' }}</span></div>
+      <div class="detail-row"><label>UPI TXN ID</label><span><code>{{ booking.upi_txn_id or '—' }}</code></span></div>
+      <div class="detail-row"><label>Advance Required</label><span>₹{{ "%.0f"|format(booking.advance_paid or 0) }}</span></div>
+      {% if booking.total_price %}<div class="detail-row"><label>Total Price</label><span>₹{{ "%.0f"|format(booking.total_price) }}</span></div>{% endif %}
+    </div>
+  </div>
+  <div class="order-detail-side">
+    <div class="form-card">
+      <h4>Update Booking</h4>
+      <form action="{{ url_for('admin_booking_status', bid=booking.id) }}" method="POST" class="admin-form">
+        <div class="form-group"><label>Status</label>
+          <select name="status" class="status-select">
+            {% for s in ['Enquiry','Confirmed','In Progress','Completed','Cancelled'] %}
+            <option value="{{ s }}" {% if booking.status==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>Payment Status</label>
+          <select name="payment_status" class="status-select">
+            {% for s in ['Pending','Advance Submitted','Advance Verified','Paid','Refunded'] %}
+            <option value="{{ s }}" {% if booking.payment_status==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>Final Price (₹)</label><input type="number" name="total_price" value="{{ booking.total_price or '' }}" placeholder="Final quoted price"></div>
+        <div class="form-group"><label>Admin Notes</label><textarea name="admin_notes" rows="3" placeholder="Internal notes...">{{ booking.admin_notes or '' }}</textarea></div>
+        <button type="submit" class="btn btn-primary btn-block">Update Booking</button>
+      </form>
+    </div>
+    <div class="form-card">
+      <h4>👤 Customer</h4>
+      <div class="detail-row"><label>Name</label><span>{{ booking.customer_name }}</span></div>
+      <div class="detail-row"><label>Email</label><span>{{ booking.customer_email }}</span></div>
+      <div class="detail-row"><label>Phone</label><span>{{ booking.customer_phone }}</span></div>
+    </div>
+    <a href="https://wa.me/91{{ booking.customer_phone }}?text=Hi {{ booking.customer_name }}, regarding your booking {{ booking.booking_number }}" class="btn btn-whatsapp btn-block" target="_blank">
+      <i class="fab fa-whatsapp"></i> WhatsApp Customer
+    </a>
+    <a href="{{ url_for('admin_bookings') }}" class="btn btn-outline btn-block" style="margin-top:8px">← Back</a>
+  </div>
+</div>
+{% endblock %}

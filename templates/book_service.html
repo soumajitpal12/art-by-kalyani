@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ service.name }} – ArtNest{% endblock %}
+{% block content %}
+<div class="page-banner"><div class="container"><h1>Book: {{ service.icon }} {{ service.name }}</h1></div></div>
+<div class="container" style="padding:40px 20px 80px;">
+  <div class="booking-layout">
+    <div class="booking-form-card">
+      <h3>Your Details</h3>
+      <form method="POST" class="booking-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="name" required value="{{ current_user.name if current_user.is_authenticated else '' }}" placeholder="Your full name">
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" name="email" required value="{{ current_user.email if current_user.is_authenticated else '' }}" placeholder="Email address">
+          </div>
+          <div class="form-group">
+            <label>Phone *</label>
+            <input type="tel" name="phone" required value="{{ current_user.phone if current_user.is_authenticated else '' }}" placeholder="WhatsApp number preferred">
+          </div>
+          <div class="form-group">
+            <label>Event / Requirement Date *</label>
+            <input type="date" name="event_date" required min="{{ now().strftime('%Y-%m-%d') }}">
+          </div>
+          <div class="form-group form-group-full">
+            <label>Location / Address</label>
+            <input type="text" name="event_location" placeholder="Where do you need the service?">
+          </div>
+          <div class="form-group form-group-full">
+            <label>Your Requirements & Special Requests</label>
+            <textarea name="requirements" rows="5" placeholder="Describe exactly what you need (e.g. bridal mehendi for 2 hands + feet, or Phulkari fabric in red 4 meters, or blouse in size M with embroidery)..."></textarea>
+          </div>
+        </div>
+        {% if service.price_from %}
+        <div class="booking-note">
+          <i class="fas fa-info-circle"></i>
+          <span>An advance of approximately <strong>₹{{ "%.0f"|format(service.price_from * 0.3) }}</strong> (30%) is required to confirm your booking via UPI.</span>
+        </div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Submit Booking Request →</button>
+      </form>
+    </div>
+    <div class="booking-side">
+      <div class="service-summary-card">
+        <div class="svc-icon-sm">{{ service.icon }}</div>
+        <h3>{{ service.name }}</h3>
+        {% if service.price_from %}
+        <p class="svc-from">Starting from <strong>₹{{ "%.0f"|format(service.price_from) }}</strong></p>
+        {% endif %}
+        <p>{{ service.description[:150] }}...</p>
+      </div>
+      <div class="help-card">
+        <h4>Questions?</h4>
+        <p>Chat with us on WhatsApp</p>
+        <a href="https://wa.me/{{ OWNER_PHONE }}?text=Hi, I want to book {{ service.name }}" class="btn btn-whatsapp">
+          <i class="fab fa-whatsapp"></i> WhatsApp Us
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

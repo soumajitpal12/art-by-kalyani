@@ -1,0 +1,59 @@
+{% extends 'admin/base.html' %}
+{% block title %}Dashboard – ArtNest Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card purple"><div class="stat-icon"><i class="fas fa-box"></i></div><div class="stat-info"><h3>{{ total_orders }}</h3><p>Total Orders</p></div></div>
+  <div class="stat-card orange"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-info"><h3>{{ pending_orders }}</h3><p>Awaiting Verify</p></div></div>
+  <div class="stat-card green"><div class="stat-icon"><i class="fas fa-paintbrush"></i></div><div class="stat-info"><h3>{{ total_products }}</h3><p>Products</p></div></div>
+  <div class="stat-card blue"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><h3>{{ total_users }}</h3><p>Customers</p></div></div>
+  <div class="stat-card gold"><div class="stat-icon"><i class="fas fa-indian-rupee-sign"></i></div><div class="stat-info"><h3>₹{{ "%.0f"|format(revenue) }}</h3><p>Revenue</p></div></div>
+  <div class="stat-card red"><div class="stat-icon"><i class="fas fa-star"></i></div><div class="stat-info"><h3>{{ pending_reviews }}</h3><p>Reviews Pending</p></div></div>
+  <div class="stat-card teal"><div class="stat-icon"><i class="fas fa-calendar"></i></div><div class="stat-info"><h3>{{ new_bookings }}</h3><p>New Bookings</p></div></div>
+  <div class="stat-card pink"><div class="stat-icon"><i class="fas fa-envelope"></i></div><div class="stat-info"><h3>{{ new_messages }}</h3><p>New Messages</p></div></div>
+</div>
+
+<div class="admin-section">
+  <div class="section-bar">
+    <h3>Recent Orders</h3>
+    <div style="display:flex;gap:8px;">
+      {% if pending_orders > 0 %}<a href="{{ url_for('admin_orders', status='Submitted') }}" class="btn-sm" style="background:#fff8e1;color:#e65100;border-color:#ffd54f;">⚠️ Verify Payments ({{ pending_orders }})</a>{% endif %}
+      <a href="{{ url_for('admin_orders') }}" class="btn-sm">View All</a>
+    </div>
+  </div>
+  {% if recent_orders %}
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Payment</th><th>UPI TXN</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+      {% for o in recent_orders %}
+      <tr {% if o.payment_status=='Submitted' %}style="background:#fffde7;"{% endif %}>
+        <td><strong>{{ o.order_number }}</strong></td>
+        <td>{{ o.shipping_name }}</td>
+        <td><strong>₹{{ "%.0f"|format(o.total) }}</strong></td>
+        <td><span class="status-badge {% if o.payment_status=='Paid' %}status-delivered{% elif o.payment_status=='Submitted' %}status-processing{% else %}status-pending{% endif %}">{{ o.payment_status }}</span></td>
+        <td><code style="font-size:11px;">{{ (o.upi_txn_id[:14]+'…') if o.upi_txn_id and o.upi_txn_id|length>14 else (o.upi_txn_id or '—') }}</code></td>
+        <td>{{ o.created_at.strftime('%d %b') }}</td>
+        <td><a href="{{ url_for('admin_order_detail', oid=o.id) }}" class="btn-sm">View</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="no-data">No orders yet.</p>{% endif %}
+</div>
+
+<div class="quick-actions">
+  <h3>Quick Actions</h3>
+  <div class="qa-grid">
+    <a href="{{ url_for('admin_banners') }}" class="qa-card"><i class="fas fa-images"></i><span>Edit Banners</span></a>
+    <a href="{{ url_for('admin_add_product') }}" class="qa-card"><i class="fas fa-plus-circle"></i><span>Add Product</span></a>
+    <a href="{{ url_for('admin_orders', status='Submitted') }}" class="qa-card"><i class="fas fa-check-circle"></i><span>Verify Payments</span></a>
+    <a href="{{ url_for('admin_reviews') }}" class="qa-card"><i class="fas fa-star"></i><span>Reviews ({{ pending_reviews }})</span></a>
+    <a href="{{ url_for('admin_bookings') }}" class="qa-card"><i class="fas fa-calendar-check"></i><span>Bookings ({{ new_bookings }})</span></a>
+    <a href="{{ url_for('admin_messages') }}" class="qa-card"><i class="fas fa-envelope"></i><span>Messages ({{ new_messages }})</span></a>
+    <a href="{{ url_for('admin_coupons') }}" class="qa-card"><i class="fas fa-ticket"></i><span>Coupons</span></a>
+    <a href="{{ url_for('admin_settings') }}" class="qa-card"><i class="fas fa-sliders"></i><span>Site Settings</span></a>
+  </div>
+</div>
+{% endblock %}

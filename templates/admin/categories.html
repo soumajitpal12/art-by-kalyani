@@ -1,0 +1,49 @@
+{% extends 'admin/base.html' %}
+{% block title %}Categories – ArtNest Admin{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block content %}
+
+<div class="two-col-layout">
+  <div class="form-card">
+    <h3>Add New Category</h3>
+    <form method="POST" class="admin-form">
+      <div class="form-group">
+        <label>Category Name *</label>
+        <input type="text" name="name" required placeholder="e.g. Paintings">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" name="description" placeholder="Short description">
+      </div>
+      <button type="submit" class="btn btn-primary">Add Category</button>
+    </form>
+  </div>
+
+  <div class="form-card">
+    <h3>Existing Categories</h3>
+    {% if categories %}
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Name</th><th>Slug</th><th>Products</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for cat in categories %}
+        <tr>
+          <td><strong>{{ cat.name }}</strong></td>
+          <td><code>{{ cat.slug }}</code></td>
+          <td>{{ cat.products|length }}</td>
+          <td>
+            <form action="{{ url_for('admin_delete_category', cid=cat.id) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete category?')">
+              <button type="submit" class="btn-icon delete"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="no-data">No categories yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

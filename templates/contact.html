@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us – {{ get_setting('shop_name','ArtNest') }}{% endblock %}
+{% block content %}
+<div class="page-banner"><div class="container"><h1>Contact Us</h1><p>We'd love to hear from you 🙏</p></div></div>
+
+<section class="contact-section">
+  <div class="container">
+    <div class="contact-layout">
+
+      <!-- FORM -->
+      <div class="contact-form-card">
+        <h2>Send Us a Message</h2>
+        <p style="color:var(--text-muted);margin-bottom:24px;">Ask about products, services, custom orders, or anything else!</p>
+        <form method="POST" class="contact-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Your Name *</label>
+              <input type="text" name="name" required placeholder="Full name" value="{{ current_user.name if current_user.is_authenticated else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Email Address *</label>
+              <input type="email" name="email" required placeholder="your@email.com" value="{{ current_user.email if current_user.is_authenticated else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Phone / WhatsApp</label>
+              <input type="tel" name="phone" placeholder="Mobile number" value="{{ current_user.phone if current_user.is_authenticated else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Subject *</label>
+              <select name="subject" required>
+                <option value="">— Select Subject —</option>
+                <option>Product Enquiry</option>
+                <option>Custom Order</option>
+                <option>Service Booking</option>
+                <option>Order / Payment Issue</option>
+                <option>Return / Exchange</option>
+                <option>Bulk / Wholesale Order</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group form-group-full">
+              <label>Your Message *</label>
+              <textarea name="message" rows="5" required placeholder="Describe your query in detail..."></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="margin-top:8px;">
+            <i class="fas fa-paper-plane"></i> Send Message
+          </button>
+        </form>
+      </div>
+
+      <!-- INFO -->
+      <div class="contact-info-col">
+        <div class="contact-info-card">
+          <h3>Get in Touch</h3>
+          <div class="contact-info-item">
+            <div class="ci-icon"><i class="fas fa-phone"></i></div>
+            <div><strong>Phone / WhatsApp</strong><p>{{ get_setting('contact_phone', OWNER_PHONE) }}</p></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon"><i class="fas fa-envelope"></i></div>
+            <div><strong>Email</strong><p>{{ get_setting('contact_email','') }}</p></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div><strong>Location</strong><p>{{ get_setting('contact_address','India') }}</p></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="ci-icon"><i class="fas fa-clock"></i></div>
+            <div><strong>Working Hours</strong><p>{{ get_setting('contact_hours','Mon–Sat, 10 AM – 7 PM') }}</p></div>
+          </div>
+        </div>
+
+        <div class="whatsapp-contact-card">
+          <div style="font-size:40px;margin-bottom:12px;">💬</div>
+          <h3>Quick WhatsApp Chat</h3>
+          <p>Get instant replies on WhatsApp!</p>
+          <a href="https://wa.me/{{ get_setting('contact_phone', OWNER_PHONE) }}?text=Hi! I have a query about ArtNest."
+             class="btn btn-whatsapp btn-block" target="_blank">
+            <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+          </a>
+        </div>
+
+        <div class="contact-info-card">
+          <h3>Follow Us</h3>
+          <div class="social-links" style="justify-content:flex-start;gap:14px;">
+            {% if get_setting('instagram_url') %}<a href="{{ get_setting('instagram_url') }}" target="_blank" class="social-big"><i class="fab fa-instagram"></i></a>{% endif %}
+            {% if get_setting('facebook_url') %}<a href="{{ get_setting('facebook_url') }}" target="_blank" class="social-big"><i class="fab fa-facebook"></i></a>{% endif %}
+            <a href="https://wa.me/{{ get_setting('contact_phone',OWNER_PHONE) }}" target="_blank" class="social-big"><i class="fab fa-whatsapp"></i></a>
+            <a href="#" class="social-big"><i class="fab fa-pinterest"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

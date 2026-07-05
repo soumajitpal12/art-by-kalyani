@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<style>
+body{margin:0;padding:0;background:#f5ede4;font-family:'Helvetica Neue',Arial,sans-serif;}
+.wrapper{max-width:580px;margin:0 auto;background:#fff;}
+.header{background:linear-gradient(135deg,#2d1f0e,#1a1108);padding:36px 32px;text-align:center;}
+.header h1{color:#e8a87c;font-size:24px;margin:0;}
+.header p{color:rgba(255,255,255,.65);font-size:13px;margin:6px 0 0;}
+.body{padding:32px;}
+.body h2{font-size:20px;color:#1a1108;margin-bottom:8px;}
+.body p{color:#5a4a3a;line-height:1.7;font-size:14px;}
+.msg-box{background:#faf7f4;border-left:4px solid #c8593a;border-radius:0 8px 8px 0;padding:16px 20px;margin:20px 0;font-size:14px;color:#3d2b1a;}
+.wa-btn{display:inline-block;background:#25d366;color:white;padding:12px 28px;border-radius:10px;font-weight:700;text-decoration:none;margin-top:16px;}
+.footer{background:#1a1108;padding:20px 32px;text-align:center;}
+.footer p{color:rgba(255,255,255,.4);font-size:12px;margin:0;}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header"><h1>🎨 ArtNest</h1><p>We received your message!</p></div>
+  <div class="body">
+    <h2>Hi {{ msg.name }}! 👋</h2>
+    <p>Thank you for reaching out to us. We've received your message and will reply within <strong>24 hours</strong>.</p>
+    <div class="msg-box">
+      <strong>Your message:</strong><br>
+      <em>Subject: {{ msg.subject }}</em><br><br>
+      {{ msg.message }}
+    </div>
+    <p>For urgent queries, WhatsApp us directly:</p>
+    <a href="https://wa.me/919999999999" class="wa-btn"><i>💬</i> Chat on WhatsApp</a>
+  </div>
+  <div class="footer"><p>© 2024 ArtNest · Made with ❤️ in India</p></div>
+</div>
+</body></html>

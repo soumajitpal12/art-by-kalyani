@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Shop – ArtNest{% endblock %}
+{% block content %}
+<div class="page-banner">
+  <div class="container">
+    <h1>Our Artworks</h1>
+    <p>Handcrafted with passion, made for you</p>
+  </div>
+</div>
+
+<div class="container shop-container">
+  <div class="shop-layout">
+    <!-- Sidebar -->
+    <aside class="shop-sidebar">
+      <div class="sidebar-box">
+        <h4>Categories</h4>
+        <a href="{{ url_for('shop') }}" class="sidebar-link {% if not current_cat %}active{% endif %}">All Products</a>
+        {% for cat in categories %}
+        <a href="{{ url_for('shop', category=cat.slug) }}" class="sidebar-link {% if current_cat == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+        {% endfor %}
+      </div>
+      <div class="sidebar-box">
+        <h4>Sort By</h4>
+        <a href="{{ url_for('shop', category=current_cat, sort='newest', q=search) }}" class="sidebar-link {% if sort=='newest' %}active{% endif %}">Newest First</a>
+        <a href="{{ url_for('shop', category=current_cat, sort='price_asc', q=search) }}" class="sidebar-link {% if sort=='price_asc' %}active{% endif %}">Price: Low to High</a>
+        <a href="{{ url_for('shop', category=current_cat, sort='price_desc', q=search) }}" class="sidebar-link {% if sort=='price_desc' %}active{% endif %}">Price: High to Low</a>
+      </div>
+    </aside>
+
+    <!-- Products -->
+    <div class="shop-main">
+      <div class="shop-toolbar">
+        <form action="{{ url_for('shop') }}" method="GET" class="shop-search">
+          <input type="text" name="q" placeholder="Search artworks..." value="{{ search }}">
+          <input type="hidden" name="category" value="{{ current_cat or '' }}">
+          <button type="submit"><i class="fas fa-search"></i></button>
+        </form>
+        <span class="result-count">{{ products.total }} items found</span>
+      </div>
+
+      {% if products.items %}
+      <div class="products-grid">
+        {% for p in products.items %}
+      {% include '_product_card.html' %}
+        <div class="product-card">
+          <a href="{{ url_for('product_detail', pid=p.id) }}" class="product-img-wrap">
+            {% if p.image and p.image != 'default.jpg' %}
+            <img src="{{ image_url(p.image, 'products') }}" alt="{{ p.name }}" loading="lazy">
+            {% else %}
+            <div class="no-img">🎨</div>
+            {% endif %}
+            {% if p.featured %}<span class="badge-featured">Featured</span>{% endif %}
+            <div class="product-overlay"><span>Quick View</span></div>
+          </a>
+          <div class="product-info">
+            {% if p.category %}<span class="product-cat">{{ p.category.name }}</span>{% endif %}
+            <h3><a href="{{ url_for('product_detail', pid=p.id) }}">{{ p.name }}</a></h3>
+            <div class="product-footer">
+              <span class="product-price">₹{{ "%.2f"|format(p.price) }}</span>
+              {% if p.stock > 0 %}
+              <form action="{{ url_for('add_to_cart', pid=p.id) }}" method="POST">
+                <input type="hidden" name="qty" value="1">
+                <button type="submit" class="add-btn"><i class="fas fa-bag-shopping"></i></button>
+              </form>
+              {% else %}
+              <span class="out-of-stock">Out of Stock</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if products.pages > 1 %}
+      <div class="pagination">
+        {% if products.has_prev %}
+        <a href="{{ url_for('shop', page=products.prev_num, category=current_cat, sort=sort, q=search) }}" class="page-btn">← Prev</a>
+        {% endif %}
+        {% for num in products.iter_pages() %}
+        {% if num %}
+        <a href="{{ url_for('shop', page=num, category=current_cat, sort=sort, q=search) }}" class="page-btn {% if num == products.page %}active{% endif %}">{{ num }}</a>
+        {% else %}
+        <span class="page-btn">…</span>
+        {% endif %}
+        {% endfor %}
+        {% if products.has_next %}
+        <a href="{{ url_for('shop', page=products.next_num, category=current_cat, sort=sort, q=search) }}" class="page-btn">Next →</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>No products found</h3>
+        <p>Try a different category or search term.</p>
+        <a href="{{ url_for('shop') }}" class="btn btn-primary">View All</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

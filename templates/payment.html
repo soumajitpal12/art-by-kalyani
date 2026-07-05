@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Pay ₹{{ "%.0f"|format(order.total) }} – {{ order.order_number }} | ArtNest{% endblock %}
+{% block content %}
+<div class="page-banner"><div class="container"><h1>Complete Your Payment</h1><p>Order {{ order.order_number }} · Amount: ₹{{ "%.2f"|format(order.total) }}</p></div></div>
+
+<div class="container">
+<div class="payment-layout">
+  <div class="payment-main">
+    <div class="payment-card">
+      <div class="payment-amount-box">
+        <p>Amount to Pay</p>
+        <h2>₹{{ "%.2f"|format(order.total) }}</h2>
+        <small style="color:rgba(255,255,255,.6);font-size:12px;">Order {{ order.order_number }}</small>
+      </div>
+
+      <div class="upi-section">
+        <h3>📱 Step 1 — Scan QR or Tap App Button</h3>
+        <p class="upi-instruction">Scan with any UPI app OR tap a button below to open the app directly. The amount ₹{{ "%.2f"|format(order.total) }} is pre-filled.</p>
+
+        <div class="qr-container">
+          <div>
+            <img src="data:image/png;base64,{{ qr_b64 }}" alt="UPI QR Code" class="qr-image">
+            <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:6px;">Scan with any UPI app</p>
+          </div>
+          <div class="qr-details">
+            <div class="upi-detail"><i class="fas fa-user"></i><div><small>Pay To</small><strong>{{ owner_name }}</strong></div></div>
+            <div class="upi-detail"><i class="fas fa-at"></i><div><small>UPI ID</small><strong id="upiId">{{ owner_upi }}</strong></div></div>
+            <div class="upi-detail"><i class="fas fa-indian-rupee-sign"></i><div><small>Amount (pre-filled)</small><strong>₹{{ "%.2f"|format(order.total) }}</strong></div></div>
+            <div class="upi-detail"><i class="fas fa-tag"></i><div><small>Reference</small><strong>{{ order.order_number }}</strong></div></div>
+          </div>
+        </div>
+
+        <!-- ✅ FIXED App buttons — each has exact amount hardcoded -->
+        <div class="upi-apps">
+          <p>Or open app directly (amount auto-filled):</p>
+          <div class="app-btns">
+            <a href="{{ gpay_url }}" class="app-btn" onclick="return appPay(this,'Google Pay')">
+              <span style="font-size:20px;">G</span> Google Pay
+            </a>
+            <a href="{{ phonepe_url }}" class="app-btn" onclick="return appPay(this,'PhonePe')">
+              <span style="font-size:20px;">📱</span> PhonePe
+            </a>
+            <a href="{{ paytm_url }}" class="app-btn" onclick="return appPay(this,'Paytm')">
+              <span style="font-size:20px;">💙</span> Paytm
+            </a>
+            <a href="{{ upi_url }}" class="app-btn" onclick="return appPay(this,'UPI App')">
+              <span style="font-size:20px;">🏦</span> Other UPI
+            </a>
+          </div>
+          <p class="app-note">⚡ Amount ₹{{ "%.2f"|format(order.total) }} is pre-filled in all apps. Do NOT change it.</p>
+        </div>
+
+        <div class="manual-upi">
+          <p>Or manually copy UPI ID:</p>
+          <div class="upi-copy-box">
+            <span id="upiIdCopy">{{ owner_upi }}</span>
+            <button class="copy-btn" onclick="copyUPI('upiIdCopy', this)"><i class="fas fa-copy"></i> Copy</button>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:6px;">Send exactly <strong>₹{{ "%.2f"|format(order.total) }}</strong> — not more, not less.</p>
+        </div>
+
+        <h3 style="margin-top:28px;">✅ Step 2 — Enter Transaction ID</h3>
+        <p class="upi-instruction">After paying, paste your UPI Transaction/Reference ID below:</p>
+
+        <form action="{{ url_for('submit_payment', order_number=order.order_number) }}" method="POST" class="txn-form">
+          <div class="form-group">
+            <label>UPI Transaction ID *</label>
+            <input type="text" name="upi_txn_id" required class="txn-input"
+                   placeholder="e.g. 234567890123 or T2024XXXXXXXXX or UPI Ref No.">
+            <small>📍 Find in Google Pay → Tap transaction → "Transaction ID" / PhonePe → History → "UTR Number"</small>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block">
+            <i class="fas fa-check-circle"></i> I've Paid – Submit Transaction ID
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="payment-side">
+    <div class="order-summary-card">
+      <h3>Order Summary</h3>
+      <div class="order-number-box">{{ order.order_number }}</div>
+      {% for item in order.items %}
+      <div class="summary-item">
+        <span>{{ item.product.name if item.product else 'Item' }} × {{ item.quantity }}</span>
+        <span>₹{{ "%.0f"|format(item.price*item.quantity) }}</span>
+      </div>
+      {% endfor %}
+      {% if order.discount > 0 %}
+      <div class="summary-item" style="color:green;"><span>Discount {% if order.coupon_code %}({{ order.coupon_code }}){% endif %}</span><span>−₹{{ "%.0f"|format(order.discount) }}</span></div>
+      {% endif %}
+      <hr>
+      <div class="summary-total"><span>Total Payable</span><strong>₹{{ "%.2f"|format(order.total) }}</strong></div>
+    </div>
+
+    <div class="help-card">
+      <h4>🆘 Need Help?</h4>
+      <p>WhatsApp us for payment support:</p>
+      <a href="https://wa.me/{{ owner_phone }}?text=Hi, need help with payment for order {{ order.order_number }}" class="btn btn-whatsapp" style="width:100%;justify-content:center;" target="_blank">
+        <i class="fab fa-whatsapp"></i> WhatsApp Support
+      </a>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function copyUPI(id, btn){
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent.trim()).then(()=>{
+    if (!btn) return;
+    const orig=btn.innerHTML;
+    btn.innerHTML='<i class="fas fa-check"></i> Copied!';
+    btn.style.cssText='background:#16a34a;color:white;border-color:#16a34a';
+    setTimeout(()=>{btn.innerHTML=orig;btn.style.cssText=''},2000);
+  }).catch(()=>{});
+}
+function appPay(el, appName){
+  // Show confirmation that amount is pre-filled
+  const confirmed=confirm(`Opening ${appName}...\n\nAmount ₹{{ "%.2f"|format(order.total) }} is pre-filled.\n\nAfter paying, come back here and enter your Transaction ID.`);
+  if(!confirmed) return false;
+  // Let the link open
+  setTimeout(()=>{
+    document.getElementById('txn-section')?.scrollIntoView({behavior:'smooth'});
+  }, 2000);
+  return true;
+}
+</script>
+{% endblock %}

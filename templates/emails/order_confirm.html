@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { margin:0; padding:0; background:#f5ede4; font-family:'Helvetica Neue',Arial,sans-serif; }
+  .wrapper { max-width:600px; margin:0 auto; background:#ffffff; }
+  .header { background:linear-gradient(135deg,#2d1f0e,#1a1108); padding:40px 32px; text-align:center; }
+  .header h1 { color:#e8a87c; font-size:28px; margin:0; letter-spacing:1px; }
+  .header p { color:rgba(255,255,255,0.7); margin:8px 0 0; font-size:14px; }
+  .body { padding:36px 32px; }
+  .greeting { font-size:20px; font-weight:700; color:#1a1108; margin-bottom:8px; }
+  .message { color:#5a4a3a; line-height:1.7; margin-bottom:24px; }
+  .order-box { background:#faf7f4; border:2px solid #e8ddd4; border-radius:12px; padding:24px; margin-bottom:24px; }
+  .order-number { font-size:22px; font-weight:800; color:#c8593a; letter-spacing:1px; }
+  .row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #e8ddd4; font-size:14px; }
+  .row:last-child { border-bottom:none; }
+  .row span:first-child { color:#7a6555; }
+  .row span:last-child { font-weight:600; color:#1a1108; }
+  .items-table { width:100%; border-collapse:collapse; margin:16px 0; }
+  .items-table th { background:#f5ede4; padding:10px 12px; text-align:left; font-size:12px; text-transform:uppercase; color:#7a6555; }
+  .items-table td { padding:10px 12px; border-bottom:1px solid #e8ddd4; font-size:14px; }
+  .total-row td { font-weight:800; font-size:16px; color:#c8593a; border-bottom:none; }
+  .pay-box { background:linear-gradient(135deg,#c8593a,#a8421f); border-radius:12px; padding:24px; text-align:center; margin:24px 0; }
+  .pay-box h3 { color:white; margin:0 0 8px; font-size:18px; }
+  .pay-box p { color:rgba(255,255,255,0.85); margin:0 0 16px; font-size:14px; }
+  .pay-btn { display:inline-block; background:white; color:#c8593a; padding:12px 32px; border-radius:8px; font-weight:700; text-decoration:none; font-size:15px; }
+  .upi-box { background:#e8f5e9; border:1px solid #a5d6a7; border-radius:8px; padding:16px; margin:16px 0; text-align:center; }
+  .upi-id { font-size:20px; font-weight:800; color:#1a1108; letter-spacing:1px; }
+  .footer { background:#1a1108; padding:24px 32px; text-align:center; }
+  .footer p { color:rgba(255,255,255,0.5); font-size:12px; margin:4px 0; }
+  .footer a { color:#e8a87c; text-decoration:none; }
+  .badge { display:inline-block; background:#e8f5e9; color:#2e7d32; padding:4px 12px; border-radius:50px; font-size:12px; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <h1>🎨 ArtNest</h1>
+    <p>Handmade with Love in India</p>
+  </div>
+  <div class="body">
+    <div class="greeting">Order Received! 🎉</div>
+    <p class="message">Hi <strong>{{ order.shipping_name }}</strong>, thank you for your order. Please complete your UPI payment to confirm it.</p>
+
+    <div class="order-box">
+      <div class="order-number">{{ order.order_number }}</div>
+      <div style="margin-top:16px;">
+        <div class="row"><span>Date</span><span>{{ order.created_at.strftime('%d %B %Y, %I:%M %p') }}</span></div>
+        <div class="row"><span>Payment Method</span><span>{{ order.payment_method }}</span></div>
+        <div class="row"><span>Deliver To</span><span>{{ order.shipping_address }}</span></div>
+      </div>
+
+      <table class="items-table" style="margin-top:20px;">
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead>
+        <tbody>
+        {% for item in order.items %}
+        <tr>
+          <td>{{ item.product.name if item.product else 'Item' }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>₹{{ "%.2f"|format(item.price * item.quantity) }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="total-row"><td colspan="2">Total</td><td>₹{{ "%.2f"|format(order.total) }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pay-box">
+      <h3>📱 Complete Your UPI Payment</h3>
+      <p>Send ₹{{ "%.2f"|format(order.total) }} to our UPI ID and enter the Transaction ID on the payment page.</p>
+      <a href="#" class="pay-btn">Go to Payment Page →</a>
+    </div>
+
+    <div class="upi-box">
+      <p style="margin:0 0 6px;color:#5a4a3a;font-size:13px;">Send payment to UPI ID:</p>
+      <div class="upi-id">{{ config.get('OWNER_UPI_ID', 'artnest@upi') }}</div>
+      <p style="margin:6px 0 0;color:#5a4a3a;font-size:12px;">Amount: ₹{{ "%.2f"|format(order.total) }} | Ref: {{ order.order_number }}</p>
+    </div>
+
+    <p class="message" style="font-size:13px;color:#7a6555;">After paying, enter your UPI Transaction ID on the payment page. We'll verify and dispatch within 24 hours.</p>
+    <p class="message" style="font-size:13px;">Questions? WhatsApp us anytime. 🙏</p>
+  </div>
+  <div class="footer">
+    <p>© 2024 ArtNest · Made with ❤️ in India</p>
+    <p><a href="#">Track Your Order</a></p>
+  </div>
+</div>
+</body>
+</html>

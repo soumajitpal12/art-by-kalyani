@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ service.name }} – ArtNest{% endblock %}
+{% block content %}
+<div class="container" style="padding:40px 20px 80px;">
+  <div class="breadcrumb"><a href="/">Home</a> / <a href="{{ url_for('services') }}">Services</a> / {{ service.name }}</div>
+  <div class="service-detail-grid">
+    <div class="svc-detail-img">
+      {% if service.image and service.image != 'default.jpg' %}
+      <img src="{{ image_url(service.image, 'products') }}" alt="{{ service.name }}">
+      {% else %}<div class="svc-icon-hero">{{ service.icon }}</div>{% endif %}
+    </div>
+    <div class="svc-detail-info">
+      <span class="svc-tag">{{ service.icon }} Handcrafted Service</span>
+      <h1>{{ service.name }}</h1>
+      <div class="svc-detail-desc">{{ service.description }}</div>
+      {% if service.price_from %}
+      <div class="svc-price-box">
+        <small>Price Range</small>
+        <h3>₹{{ "%.0f"|format(service.price_from) }}{% if service.price_to %} – ₹{{ "%.0f"|format(service.price_to) }}{% endif %}</h3>
+        <p>* Final price depends on requirements. 30% advance at booking.</p>
+      </div>
+      {% endif %}
+      <div class="svc-features">
+        <div class="svc-feature"><i class="fas fa-check-circle"></i> Expert artisan team</div>
+        <div class="svc-feature"><i class="fas fa-check-circle"></i> Customizable as per your needs</div>
+        <div class="svc-feature"><i class="fas fa-check-circle"></i> On-time delivery / arrival</div>
+        <div class="svc-feature"><i class="fas fa-check-circle"></i> Easy UPI advance payment</div>
+      </div>
+      <a href="{{ url_for('book_service', slug=service.slug) }}" class="btn btn-primary btn-lg">📅 Book This Service</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'admin/base.html' %}
+{% block title %}Order {{ order.order_number }} – Admin{% endblock %}
+{% block page_title %}Order Detail{% endblock %}
+{% block content %}
+
+{% if order.payment_status == 'Submitted' %}
+<div class="verify-banner">
+  <div><strong>⚠️ Payment Submitted – Verify Now</strong><br><span>Customer UPI TXN ID: <code>{{ order.upi_txn_id }}</code></span></div>
+  <form action="{{ url_for('admin_verify_payment', oid=order.id) }}" method="POST">
+    <button type="submit" class="btn btn-verify" onclick="return confirm('Mark this payment as verified? Customer will be notified by email.')">
+      <i class="fas fa-check-circle"></i> Verify Payment
+    </button>
+  </form>
+</div>
+{% endif %}
+
+<div class="order-detail-layout">
+  <div class="order-detail-main">
+    <div class="form-card">
+      <h3>Order #{{ order.order_number }}</h3>
+      <p class="order-date">{{ order.created_at.strftime('%d %B %Y at %I:%M %p') }}</p>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+          <tbody>
+          {% for item in order.items %}
+          <tr>
+            <td><div class="order-product-cell">{% if item.product and item.product.image != 'default.jpg' %}<img src="{{ image_url(item.product.image, 'products') }}" class="table-thumb">{% endif %}<span>{{ item.product.name if item.product else 'Deleted' }}</span></div></td>
+            <td>₹{{ "%.2f"|format(item.price) }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ "%.2f"|format(item.price*item.quantity) }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+          <tfoot><tr><td colspan="3"><strong>Total</strong></td><td><strong>₹{{ "%.2f"|format(order.total) }}</strong></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="order-detail-side">
+    <div class="form-card">
+      <h4>💳 Payment</h4>
+      <div class="detail-row"><label>Method</label><span>{{ order.payment_method }}</span></div>
+      <div class="detail-row"><label>Status</label><span class="status-badge {% if order.payment_status=='Paid' %}status-delivered{% elif order.payment_status=='Submitted' %}status-processing{% else %}status-pending{% endif %}">{{ order.payment_status }}</span></div>
+      <div class="detail-row"><label>UPI TXN ID</label><span><code>{{ order.upi_txn_id or '—' }}</code></span></div>
+      {% if order.payment_status == 'Submitted' %}
+      <form action="{{ url_for('admin_verify_payment', oid=order.id) }}" method="POST" style="margin-top:12px;">
+        <button type="submit" class="btn btn-primary btn-block">✅ Verify & Confirm</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="form-card">
+      <h4>📦 Update Status</h4>
+      <form action="{{ url_for('admin_update_status', oid=order.id) }}" method="POST">
+        <select name="status" class="status-select">
+          {% for s in ['Pending Payment','Payment Verification Pending','Processing','Shipped','Delivered','Cancelled'] %}
+          <option value="{{ s }}" {% if order.status==s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:10px">Update</button>
+      </form>
+    </div>
+    <div class="form-card">
+      <h4>👤 Customer</h4>
+      <div class="detail-row"><label>Name</label><span>{{ order.shipping_name }}</span></div>
+      <div class="detail-row"><label>Email</label><span>{{ order.shipping_email }}</span></div>
+      <div class="detail-row"><label>Phone</label><span>{{ order.shipping_phone }}</span></div>
+      <div class="detail-row"><label>Address</label><span>{{ order.shipping_address }}</span></div>
+    </div>
+    <a href="{{ url_for('admin_orders') }}" class="btn btn-outline btn-block">← Back to Orders</a>
+  </div>
+</div>
+{% endblock %}

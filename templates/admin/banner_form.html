@@ -1,0 +1,26 @@
+{% extends 'admin/base.html' %}
+{% block title %}Edit Banner – Admin{% endblock %}
+{% block page_title %}Edit Banner{% endblock %}
+{% block content %}
+<div class="form-card">
+  <form method="POST" enctype="multipart/form-data" class="admin-form">
+    <div class="form-grid-2">
+      <div class="form-group form-group-full"><label>Title *</label><input type="text" name="title" required value="{{ banner.title }}"></div>
+      <div class="form-group form-group-full"><label>Subtitle</label><input type="text" name="subtitle" value="{{ banner.subtitle or '' }}"></div>
+      <div class="form-group"><label>Button Text</label><input type="text" name="btn_text" value="{{ banner.btn_text }}"></div>
+      <div class="form-group"><label>Button Link</label><input type="text" name="btn_link" value="{{ banner.btn_link }}"></div>
+      <div class="form-group"><label>Background Color</label><input type="color" name="bg_color" value="{{ banner.bg_color }}" style="height:42px;width:100%;cursor:pointer;border-radius:8px;border:2px solid var(--border);"></div>
+      <div class="form-group"><label>Text Color</label><input type="color" name="text_color" value="{{ banner.text_color }}" style="height:42px;width:100%;cursor:pointer;border-radius:8px;border:2px solid var(--border);"></div>
+      <div class="form-group"><label>New Image (leave blank to keep current)</label><input type="file" name="image" accept="image/*">
+        {% if banner.image %}<div class="img-preview"><img src="{{ image_url(banner.image, 'banners') }}" alt="Current"></div>{% endif %}
+      </div>
+      <div class="form-group"><label>Sort Order</label><input type="number" name="sort_order" value="{{ banner.sort_order }}"></div>
+      <div class="form-group"><label class="checkbox-label"><input type="checkbox" name="is_active" {% if banner.is_active %}checked{% endif %}> Active</label></div>
+    </div>
+    <div class="form-actions">
+      <a href="{{ url_for('admin_banners') }}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary">Update Banner</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

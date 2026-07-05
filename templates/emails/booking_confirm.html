@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body { margin:0; padding:0; background:#f5ede4; font-family:'Helvetica Neue',Arial,sans-serif; }
+  .wrapper { max-width:600px; margin:0 auto; background:#ffffff; }
+  .header { background:linear-gradient(135deg,#4a148c,#6a1b9a); padding:40px 32px; text-align:center; }
+  .header h1 { color:#ffffff; font-size:28px; margin:0; }
+  .header p { color:rgba(255,255,255,0.8); margin:8px 0 0; }
+  .body { padding:36px 32px; }
+  .booking-icon { text-align:center; font-size:64px; margin-bottom:16px; }
+  .greeting { font-size:22px; font-weight:800; color:#1a1108; text-align:center; margin-bottom:8px; }
+  .message { color:#5a4a3a; line-height:1.7; margin-bottom:20px; text-align:center; }
+  .booking-box { background:#f3e5f5; border:2px solid #ce93d8; border-radius:12px; padding:24px; margin:20px 0; }
+  .booking-number { font-size:20px; font-weight:800; color:#6a1b9a; margin-bottom:12px; }
+  .row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #e1bee7; font-size:14px; }
+  .row:last-child { border-bottom:none; }
+  .row span:first-child { color:#5a4a3a; }
+  .row span:last-child { font-weight:700; color:#1a1108; }
+  .next-steps { background:#faf7f4; border-radius:12px; padding:20px; margin:20px 0; }
+  .next-steps h3 { color:#1a1108; margin:0 0 12px; font-size:16px; }
+  .step-item { display:flex; gap:12px; padding:8px 0; font-size:14px; color:#5a4a3a; }
+  .step-item span:first-child { font-size:18px; }
+  .whatsapp-box { background:#25d366; border-radius:12px; padding:20px; text-align:center; margin:20px 0; }
+  .whatsapp-box p { color:white; margin:0 0 12px; font-size:15px; }
+  .wa-btn { display:inline-block; background:white; color:#25d366; padding:10px 28px; border-radius:8px; font-weight:700; text-decoration:none; }
+  .footer { background:#1a1108; padding:24px 32px; text-align:center; }
+  .footer p { color:rgba(255,255,255,0.5); font-size:12px; margin:4px 0; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <h1>📅 Booking Received!</h1>
+    <p>ArtNest – {{ booking.service.name }}</p>
+  </div>
+  <div class="body">
+    <div class="booking-icon">{{ booking.service.icon }}</div>
+    <div class="greeting">We got your booking!</div>
+    <p class="message">Hi <strong>{{ booking.customer_name }}</strong>, your booking for <strong>{{ booking.service.name }}</strong> has been received. We'll contact you within 24 hours to confirm details.</p>
+
+    <div class="booking-box">
+      <div class="booking-number">{{ booking.booking_number }}</div>
+      <div class="row"><span>Service</span><span>{{ booking.service.name }}</span></div>
+      <div class="row"><span>Event Date</span><span>{{ booking.event_date }}</span></div>
+      <div class="row"><span>Location</span><span>{{ booking.event_location or 'To be confirmed' }}</span></div>
+      <div class="row"><span>Status</span><span>{{ booking.status }}</span></div>
+      <div class="row"><span>Payment Status</span><span>{{ booking.payment_status }}</span></div>
+      {% if booking.advance_paid and booking.advance_paid > 0 %}
+      <div class="row"><span>Advance Required</span><span>₹{{ "%.2f"|format(booking.advance_paid) }}</span></div>
+      {% endif %}
+    </div>
+
+    <div class="next-steps">
+      <h3>What happens next?</h3>
+      <div class="step-item"><span>1️⃣</span><span>We review your requirements and check availability.</span></div>
+      <div class="step-item"><span>2️⃣</span><span>Our team contacts you within 24 hours to confirm date, price and details.</span></div>
+      <div class="step-item"><span>3️⃣</span><span>You pay the advance via UPI to lock in your booking.</span></div>
+      <div class="step-item"><span>4️⃣</span><span>Service confirmed! We show up and make your day special. ✨</span></div>
+    </div>
+
+    <div class="whatsapp-box">
+      <p>Need to reach us quickly? Message on WhatsApp!</p>
+      <a href="https://wa.me/919999999999?text=Hi, my booking number is {{ booking.booking_number }}" class="wa-btn">💬 Chat on WhatsApp</a>
+    </div>
+  </div>
+  <div class="footer">
+    <p>© 2024 ArtNest · Made with ❤️ in India</p>
+  </div>
+</div>
+</body>
+</html>

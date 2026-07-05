@@ -1,0 +1,38 @@
+{% extends 'admin/base.html' %}
+{% block title %}Messages – Admin{% endblock %}
+{% block page_title %}Contact Messages{% endblock %}
+{% block content %}
+<div class="section-bar">
+  <h3>All Messages ({{ messages|length }})</h3>
+  <span class="text-muted">Unreplied: {{ messages|selectattr('replied','eq',false)|list|length }}</span>
+</div>
+{% if messages %}
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Subject</th><th>Message</th><th>Status</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    {% for m in messages %}
+    <tr {% if not m.replied %}style="background:#fffde7;"{% endif %}>
+      <td><strong>{{ m.name }}</strong></td>
+      <td><a href="mailto:{{ m.email }}" style="color:var(--primary);">{{ m.email }}</a></td>
+      <td>{{ m.phone or '—' }}</td>
+      <td>{{ m.subject }}</td>
+      <td style="max-width:200px;font-size:13px;color:var(--text-muted);">{{ m.message[:80] }}{% if m.message|length>80 %}…{% endif %}</td>
+      <td>{% if m.replied %}<span class="status-badge status-delivered">Replied</span>{% else %}<span class="status-badge status-pending">New</span>{% endif %}</td>
+      <td>{{ m.created_at.strftime('%d %b %Y') }}</td>
+      <td class="action-btns">
+        <a href="mailto:{{ m.email }}?subject=Re: {{ m.subject }}" class="btn-sm">Reply Email</a>
+        <a href="https://wa.me/91{{ m.phone }}?text=Hi {{ m.name }}, regarding your message: {{ m.subject }}" target="_blank" class="btn-sm" style="background:#e8f5e9;color:#2e7d32;">WA</a>
+        <form action="{{ url_for('admin_reply_message',mid=m.id) }}" method="POST" style="display:inline">
+          <button type="submit" class="btn-sm">✓ Mark Replied</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><p>No messages yet.</p></div>
+{% endif %}
+{% endblock %}

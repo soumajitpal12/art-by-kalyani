@@ -1,0 +1,44 @@
+{% extends 'admin/base.html' %}
+{% block title %}Products – ArtNest Admin{% endblock %}
+{% block page_title %}Products{% endblock %}
+{% block content %}
+<div class="section-bar">
+  <h3>All Products ({{ products|length }})</h3>
+  <a href="{{ url_for('admin_add_product') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Product</a>
+</div>
+
+{% if products %}
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Featured</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for p in products %}
+    <tr>
+      <td>
+        {% if p.image and p.image != 'default.jpg' %}
+        <img src="{{ image_url(p.image, 'products') }}" class="table-thumb" alt="{{ p.name }}">
+        {% else %}<div class="table-no-img">🎨</div>{% endif %}
+      </td>
+      <td><strong>{{ p.name }}</strong></td>
+      <td>{{ p.category.name if p.category else '—' }}</td>
+      <td>₹{{ "%.2f"|format(p.price) }}</td>
+      <td>
+        <span class="{% if p.stock == 0 %}text-danger{% elif p.stock < 5 %}text-warning{% else %}text-success{% endif %}">{{ p.stock }}</span>
+      </td>
+      <td>{% if p.featured %}<span class="badge-yes">✓</span>{% else %}—{% endif %}</td>
+      <td><span class="status-badge {% if p.is_active %}status-delivered{% else %}status-cancelled{% endif %}">{{ 'Active' if p.is_active else 'Hidden' }}</span></td>
+      <td class="action-btns">
+        <a href="{{ url_for('admin_edit_product', pid=p.id) }}" class="btn-icon edit"><i class="fas fa-edit"></i></a>
+        <form action="{{ url_for('admin_delete_product', pid=p.id) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this product?')">
+          <button type="submit" class="btn-icon delete"><i class="fas fa-trash"></i></button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><p>No products yet. <a href="{{ url_for('admin_add_product') }}">Add your first product!</a></p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% block title %}{{ get_setting('shop_name','ArtNest') }} – {{ get_setting('shop_tagline','Handmade with Love') }}{% endblock %}
+{% block content %}
+
+<!-- ═══ HERO BANNER SLIDER ═══ -->
+{% if banners %}
+<section class="hero-slider" id="heroSlider">
+  {% for banner in banners %}
+  <div class="slide {% if loop.first %}active{% endif %}"
+       style="background:{{ banner.bg_color }};color:{{ banner.text_color }};">
+    {% if banner.image %}
+    <div class="slide-bg" style="background-image:url('{{ image_url(banner.image, 'banners') }}');"></div>
+    {% endif %}
+    <div class="slide-overlay"></div>
+    <div class="slide-content">
+      <span class="slide-tag">✨ ArtNest Collection</span>
+      <h1 class="slide-title" style="color:{{ banner.text_color }}">{{ banner.title }}</h1>
+      {% if banner.subtitle %}<p class="slide-sub" style="color:{{ banner.text_color }};opacity:.85;">{{ banner.subtitle }}</p>{% endif %}
+      <a href="{{ banner.btn_link }}" class="btn btn-slide">{{ banner.btn_text }} →</a>
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Controls -->
+  {% if banners|length > 1 %}
+  <button class="slider-btn prev" onclick="changeSlide(-1)">&#8249;</button>
+  <button class="slider-btn next" onclick="changeSlide(1)">&#8250;</button>
+  <div class="slider-dots">
+    {% for banner in banners %}
+    <button class="dot {% if loop.first %}active{% endif %}" onclick="goToSlide({{ loop.index0 }})"></button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% else %}
+<!-- Fallback hero if no banners yet -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-tag">✨ Handcrafted with Love in India</span>
+    <h1 class="hero-title">Art, Fabrics &<br><em>Traditions</em><br>You'll Cherish</h1>
+    <p class="hero-sub">Shop handmade artworks, authentic Punjabi fabrics, get custom tailoring & book bridal mehendi.</p>
+    <div class="hero-btns">
+      <a href="{{ url_for('shop') }}" class="btn btn-primary btn-lg">Explore Shop</a>
+      <a href="{{ url_for('services') }}" class="btn btn-outline-light btn-lg">Our Services</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-cards">
+      <div class="hero-card">🎨<span>Handmade Art</span></div>
+      <div class="hero-card">👗<span>Punjabi Fabrics</span></div>
+      <div class="hero-card">🌿<span>Bridal Mehendi</span></div>
+      <div class="hero-card">🧵<span>Custom Tailoring</span></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ SERVICES ═══ -->
+<section class="section services-highlight">
+  <div class="container">
+    <div class="section-header center">
+      <h2>✨ Our Special Services</h2>
+      <p>Expert craftsmanship beyond products</p>
+    </div>
+    <div class="services-grid">
+      {% for svc in services %}
+      <div class="service-card">
+        <div class="svc-icon">{{ svc.icon }}</div>
+        <h3>{{ svc.name }}</h3>
+        <p>{{ svc.description[:110] }}...</p>
+        <div class="svc-price">{% if svc.price_from %}Starting <strong>₹{{ "%.0f"|format(svc.price_from) }}</strong>{% endif %}</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
+          <a href="{{ url_for('service_detail',slug=svc.slug) }}" class="btn btn-outline svc-btn">Learn More</a>
+          <a href="{{ url_for('book_service',slug=svc.slug) }}" class="btn btn-primary svc-btn">Book Now</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CATEGORIES ═══ -->
+<section class="section categories-section">
+  <div class="container">
+    <div class="section-header center"><h2>Browse Categories</h2></div>
+    <div class="categories-grid">
+      {% for cat in categories %}
+      <a href="{{ url_for('shop',category=cat.slug) }}" class="category-card">
+        <div class="cat-icon">{% if 'paint' in cat.name.lower() %}🎨{% elif 'sculpt' in cat.name.lower() %}🏺{% elif 'jewel' in cat.name.lower() %}💎{% elif 'textile' in cat.name.lower() or 'fabric' in cat.name.lower() %}👗{% elif 'ceram' in cat.name.lower() %}🍶{% elif 'punjabi' in cat.name.lower() %}🌸{% else %}✨{% endif %}</div>
+        <h3>{{ cat.name }}</h3>
+        <span>{{ cat.products|selectattr('is_active')|list|length }} items</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURED ═══ -->
+{% if featured %}
+<section class="section products-section">
+  <div class="container">
+    <div class="section-header"><h2>⭐ Featured Artworks</h2><a href="{{ url_for('shop') }}" class="view-all">View All →</a></div>
+    <div class="products-grid">{% for p in featured %}{% include '_product_card.html' %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ WHY US ═══ -->
+<section class="section why-us">
+  <div class="container">
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon">🎨</div><h3>100% Handmade</h3><p>Every piece crafted with love and skill.</p></div>
+      <div class="why-card"><div class="why-icon">📱</div><h3>UPI Payments</h3><p>Safe Google Pay, PhonePe, Paytm accepted.</p></div>
+      <div class="why-card"><div class="why-icon">🚚</div><h3>Fast Delivery</h3><p>Carefully packed and delivered.</p></div>
+      <div class="why-card"><div class="why-icon">⭐</div><h3>Verified Reviews</h3><p>Only real buyers can review.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ NEW ARRIVALS ═══ -->
+{% if new_arrivals %}
+<section class="section products-section">
+  <div class="container">
+    <div class="section-header"><h2>🆕 New Arrivals</h2><a href="{{ url_for('shop',sort='newest') }}" class="view-all">View All →</a></div>
+    <div class="products-grid">{% for p in new_arrivals[:8] %}{% include '_product_card.html' %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ REVIEWS ═══ -->
+{% if recent_reviews %}
+<section class="section reviews-section">
+  <div class="container">
+    <div class="section-header center"><h2>💬 What Customers Say</h2><p>Real reviews from verified buyers</p></div>
+    <div class="reviews-grid">
+      {% for r in recent_reviews %}
+      <div class="review-card">
+        <div class="review-header">
+          <div class="reviewer-avatar">{{ r.author.name[0].upper() }}</div>
+          <div><strong>{{ r.author.name }}</strong>{% if r.verified_purchase %}<span class="verified-badge">✅ Verified</span>{% endif %}</div>
+          <div class="stars ml-auto">{{ '★'*r.rating }}{{ '☆'*(5-r.rating) }}</div>
+        </div>
+        {% if r.title %}<h4 class="review-title">{{ r.title }}</h4>{% endif %}
+        <p class="review-body">{{ r.body[:180] }}{% if r.body|length>180 %}...{% endif %}</p>
+        <small class="review-date">{{ r.created_at.strftime('%d %b %Y') }} · {{ r.product.name }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ NEWSLETTER ═══ -->
+<section class="newsletter">
+  <div class="container">
+    <div class="newsletter-inner">
+      <h2>Join Our Community</h2>
+      <p>New artworks, festive collections & exclusive offers straight to you.</p>
+      <form class="newsletter-form" onsubmit="alert('Thank you! 🎨'); return false;">
+        <input type="email" placeholder="Your email address">
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% block scripts %}
+<script>
+// Slider logic
+let current=0;
+const slides=document.querySelectorAll('.slide');
+const dots=document.querySelectorAll('.dot');
+let autoTimer=setInterval(()=>changeSlide(1),5000);
+
+function changeSlide(dir){
+  slides[current].classList.remove('active');
+  dots[current]?.classList.remove('active');
+  current=(current+dir+slides.length)%slides.length;
+  slides[current].classList.add('active');
+  dots[current]?.classList.add('active');
+  resetTimer();
+}
+function goToSlide(n){
+  slides[current].classList.remove('active');
+  dots[current]?.classList.remove('active');
+  current=n;
+  slides[current].classList.add('active');
+  dots[current]?.classList.add('active');
+  resetTimer();
+}
+function resetTimer(){ clearInterval(autoTimer); autoTimer=setInterval(()=>changeSlide(1),5000); }
+</script>
+{% endblock %}
+{% endblock %}

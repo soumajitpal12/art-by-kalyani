@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}About Us – {{ get_setting('shop_name','ArtNest') }}{% endblock %}
+{% block content %}
+<div class="page-banner"><div class="container"><h1>About Us</h1><p>Our story, our passion, our craft</p></div></div>
+
+<section class="about-hero-section">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual">
+        <div class="about-art-box">
+          <div class="about-emoji-grid">
+            <span>🎨</span><span>👗</span><span>🌿</span><span>🧵</span>
+            <span>💎</span><span>🏺</span><span>🌸</span><span>✨</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-content">
+        <span class="about-tag">Our Story</span>
+        <h2>{{ get_setting('shop_name','ArtNest') }}</h2>
+        <p class="about-tagline">{{ get_setting('shop_tagline','Handmade with Love in India') }}</p>
+        <p class="about-intro">{{ get_setting('about_intro','We are a passionate family-run business celebrating handmade art and Indian craftsmanship.') }}</p>
+        <p class="about-story">{{ get_setting('about_story','ArtNest was born from a love of handmade things. Every piece is crafted with skill, care, and cultural pride.') }}</p>
+        {% if get_setting('about_vision') %}
+        <div class="about-vision">
+          <i class="fas fa-eye"></i>
+          <p><strong>Our Vision:</strong> {{ get_setting('about_vision') }}</p>
+        </div>
+        {% endif %}
+        <a href="{{ url_for('shop') }}" class="btn btn-primary">Explore Our Collection →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about-values">
+  <div class="container">
+    <div class="section-header center"><h2>What We Stand For</h2></div>
+    <div class="values-grid">
+      <div class="value-card"><div class="value-icon">🤝</div><h3>Authenticity</h3><p>Every product is genuinely handmade by skilled artisans. No mass production, no shortcuts.</p></div>
+      <div class="value-card"><div class="value-icon">🌱</div><h3>Sustainability</h3><p>We use traditional techniques and natural materials that respect our environment.</p></div>
+      <div class="value-card"><div class="value-icon">❤️</div><h3>Community</h3><p>We support local artisans and help preserve India's rich artistic heritage.</p></div>
+      <div class="value-card"><div class="value-icon">⭐</div><h3>Quality First</h3><p>Every piece passes through careful quality checks before it reaches you.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="about-services-strip">
+  <div class="container">
+    <div class="section-header center"><h2>Our Services</h2><p>Beyond products — we bring expertise</p></div>
+    <div class="services-strip">
+      {% for svc in get_services() %}
+      <a href="{{ url_for('service_detail',slug=svc.slug) }}" class="strip-card">
+        <div class="strip-icon">{{ svc.icon }}</div>
+        <h4>{{ svc.name }}</h4>
+        {% if svc.price_from %}<small>From ₹{{ "%.0f"|format(svc.price_from) }}</small>{% endif %}
+        <span class="strip-link">Book Now →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="about-stats">
+  <div class="container">
+    <div class="stats-strip">
+      <div class="abt-stat"><strong>500+</strong><span>Happy Customers</span></div>
+      <div class="abt-stat"><strong>100%</strong><span>Handmade Products</span></div>
+      <div class="abt-stat"><strong>3</strong><span>Expert Services</span></div>
+      <div class="abt-stat"><strong>⭐ 4.9</strong><span>Average Rating</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="about-cta">
+  <div class="container">
+    <div class="cta-box">
+      <h2>Ready to experience handmade goodness?</h2>
+      <p>Shop our collection or book one of our expert services today.</p>
+      <div class="cta-btns">
+        <a href="{{ url_for('shop') }}" class="btn btn-primary btn-lg">Shop Now</a>
+        <a href="{{ url_for('contact') }}" class="btn btn-outline-light btn-lg">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

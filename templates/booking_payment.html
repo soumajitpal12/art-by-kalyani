@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Booking Payment – ArtNest{% endblock %}
+{% block content %}
+<div class="page-banner"><div class="container"><h1>Advance Payment</h1><p>Booking #{{ booking.booking_number }}</p></div></div>
+<div class="container" style="padding:40px 20px 80px; max-width:800px;">
+  <div class="payment-card">
+    <div class="booking-confirm-box">
+      <h3>🎉 Booking Received!</h3>
+      <p>We've received your booking for <strong>{{ service.name }}</strong>. Pay the advance below to confirm your slot.</p>
+    </div>
+
+    {% if advance > 0 and qr_b64 %}
+    <div class="upi-section">
+      <h3>Pay Advance via UPI</h3>
+      <div class="payment-amount-box"><p>Advance Amount</p><h2>₹{{ "%.2f"|format(advance) }}</h2></div>
+      <div class="qr-container" style="flex-direction:column; align-items:center;">
+        <img src="data:image/png;base64,{{ qr_b64 }}" alt="UPI QR" class="qr-image">
+        <p style="color:var(--text-muted); font-size:13px; margin-top:8px;">Scan with any UPI app</p>
+      </div>
+      <div class="manual-upi"><p>UPI ID: <strong>{{ OWNER_UPI_ID }}</strong></p></div>
+
+      <form action="{{ url_for('confirm_booking_payment', bn=booking.booking_number) }}" method="POST" class="txn-form">
+        <div class="form-group">
+          <label>Enter UPI Transaction ID after payment *</label>
+          <input type="text" name="upi_txn_id" required placeholder="e.g. 12345678901234">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fas fa-check"></i> Confirm Advance Payment</button>
+      </form>
+    </div>
+    {% else %}
+    <form action="{{ url_for('confirm_booking_payment', bn=booking.booking_number) }}" method="POST">
+      <input type="hidden" name="upi_txn_id" value="NO_ADVANCE">
+      <button type="submit" class="btn btn-primary btn-block">Confirm Booking</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

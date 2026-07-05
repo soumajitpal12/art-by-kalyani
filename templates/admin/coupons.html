@@ -1,0 +1,38 @@
+{% extends 'admin/base.html' %}
+{% block title %}Coupons – Admin{% endblock %}
+{% block page_title %}Coupon Codes{% endblock %}
+{% block content %}
+<div class="two-col-layout">
+  <div class="form-card">
+    <h3>Create Coupon</h3>
+    <form method="POST" class="admin-form">
+      <div class="form-group"><label>Coupon Code *</label><input type="text" name="code" required placeholder="e.g. SAVE20" style="text-transform:uppercase;font-weight:700;letter-spacing:1px;"></div>
+      <div class="form-group"><label>Discount (%)</label><input type="number" name="discount_pct" value="10" min="1" max="90"></div>
+      <div class="form-group"><label>Max Uses</label><input type="number" name="max_uses" value="100"></div>
+      <div class="form-group"><label>Expires On (optional)</label><input type="date" name="expires_at"></div>
+      <button type="submit" class="btn btn-primary">Create Coupon</button>
+    </form>
+  </div>
+  <div class="form-card">
+    <h3>Active Coupons</h3>
+    {% if coupons %}
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Code</th><th>Discount</th><th>Used/Max</th><th>Expires</th><th></th></tr></thead>
+        <tbody>
+        {% for c in coupons %}
+        <tr>
+          <td><code style="font-size:15px;font-weight:800;letter-spacing:1px;">{{ c.code }}</code></td>
+          <td><strong>{{ c.discount_pct }}%</strong></td>
+          <td>{{ c.used_count }} / {{ c.max_uses }}</td>
+          <td>{{ c.expires_at or '—' }}</td>
+          <td><form action="{{ url_for('admin_delete_coupon',cid=c.id) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete coupon?')"><button type="submit" class="btn-icon delete"><i class="fas fa-trash"></i></button></form></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="no-data">No coupons yet.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist – ArtNest{% endblock %}
+{% block content %}
+<div class="page-banner"><div class="container"><h1>My Wishlist ❤️</h1></div></div>
+<div class="container" style="padding:40px 20px 80px;">
+{% if items %}
+<div class="products-grid">
+{% for w in items %}
+{% set p = w.product %}
+{% include '_product_card.html' %}
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">❤️</div>
+  <h3>Your wishlist is empty</h3>
+  <p>Browse our shop and tap the heart icon to save items.</p>
+  <a href="{{ url_for('shop') }}" class="btn btn-primary">Browse Shop</a>
+</div>
+{% endif %}
+</div>
+{% endblock %}
